@@ -1,0 +1,164 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SimplexApp.MainWindow"
+        Title="Решение ЗЛП симплекс-методом" Height="720" Width="1040"
+        MinHeight="600" MinWidth="860"
+        Background="#F3F5F9" FontSize="13"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#E2E6EE"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="14"/>
+        </Style>
+        <Style Selector="TextBlock.caption">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#2B3445"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="Foreground" Value="#5B6577"/>
+            <Setter Property="Margin" Value="0,8,0,4"/>
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14,8"/>
+        </Style>
+        <Style Selector="Button.accent">
+            <Setter Property="Background" Value="#3B6FE0"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.accent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#335FC4"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Button.accent:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#2A51A8"/>
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- ШАПКА -->
+        <Border DockPanel.Dock="Top" Background="#2B3445" Padding="18,12">
+            <StackPanel>
+                <TextBlock Text="Решение ЗЛП симплекс-методом" Foreground="White"
+                           FontSize="18" FontWeight="SemiBold"/>
+                <TextBlock Text="задачи линейного программирования — поиск оптимального плана"
+                           Foreground="#AEB8CC" Margin="0,2,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Margin="14" ColumnDefinitions="370,*">
+
+            <!-- ЛЕВАЯ ПАНЕЛЬ: ВВОД -->
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Text="Параметры задачи" Classes="caption"/>
+                            <TextBlock Text="Число переменных (n)" Classes="label"/>
+                            <ComboBox x:Name="CmbVars" SelectedIndex="0"
+                                      SelectionChanged="Counts_Changed">
+                                <ComboBoxItem Content="2"/>
+                                <ComboBoxItem Content="3"/>
+                                <ComboBoxItem Content="4"/>
+                                <ComboBoxItem Content="5"/>
+                                <ComboBoxItem Content="6"/>
+                                <ComboBoxItem Content="7"/>
+                                <ComboBoxItem Content="8"/>
+                            </ComboBox>
+
+                            <TextBlock Text="Число ограничений (m)" Classes="label"/>
+                            <ComboBox x:Name="CmbConstr" SelectedIndex="2"
+                                      SelectionChanged="Counts_Changed">
+                                <ComboBoxItem Content="1"/>
+                                <ComboBoxItem Content="2"/>
+                                <ComboBoxItem Content="3"/>
+                                <ComboBoxItem Content="4"/>
+                                <ComboBoxItem Content="5"/>
+                                <ComboBoxItem Content="6"/>
+                                <ComboBoxItem Content="7"/>
+                                <ComboBoxItem Content="8"/>
+                            </ComboBox>
+
+                            <TextBlock Text="Цель" Classes="label"/>
+                            <ComboBox x:Name="CmbGoal" SelectedIndex="0"
+                                      SelectionChanged="CmbGoal_Changed">
+                                <ComboBoxItem Content="Максимум F"/>
+                                <ComboBoxItem Content="Минимум F"/>
+                            </ComboBox>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="card" Margin="0,10,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Исходные данные" Classes="caption"/>
+
+                            <TextBlock Text="целевая функция:" Classes="label" Margin="0,0,0,2"/>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="PnlObj" Orientation="Horizontal"/>
+                            </ScrollViewer>
+
+                            <TextBlock Text="ограничения:" Classes="label" Margin="0,10,0,2"/>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                                          VerticalScrollBarVisibility="Disabled">
+                                <Grid x:Name="GridA"/>
+                            </ScrollViewer>
+
+                            <TextBlock Text="xj ≥ 0,  j = 1…n — условие неотрицательности"
+                                       Classes="label" Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" Margin="0,12,0,0">
+                        <Button Content="Решить" Click="BtnSolve_Click"
+                                Classes="accent" Margin="0,0,4,0"/>
+                        <Button Content="Очистить" Click="BtnClear_Click"
+                                Grid.Column="1" Margin="4,0,0,0"/>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,*" Margin="0,8,0,0">
+                        <Button Content="Сохранить задачу" Click="BtnSave_Click"
+                                Margin="0,0,4,0"/>
+                        <Button Content="Загрузить задачу" Click="BtnLoad_Click"
+                                Grid.Column="1" Margin="4,0,0,0"/>
+                    </Grid>
+
+                    <Button Content="Пример из задания" Click="BtnExample_Click" Margin="0,8,0,0"/>
+                    <Button Content="Экспорт результата в CSV" Click="BtnExport_Click" Margin="0,8,0,0"/>
+
+                    <TextBlock x:Name="TxtStatus" TextWrapping="Wrap" Margin="2,10,0,0"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- ПРАВАЯ ПАНЕЛЬ: РЕЗУЛЬТАТЫ -->
+            <Border Grid.Column="1" Classes="card" Margin="14,0,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Результаты" Classes="caption"/>
+                    <TextBlock x:Name="TxtHeader" DockPanel.Dock="Top"
+                               Text="расчёт не выполнен"
+                               Foreground="#3B6FE0" FontWeight="SemiBold" Margin="0,0,0,8"/>
+
+                    <TextBox x:Name="TxtOut"
+                             IsReadOnly="True" AcceptsReturn="True"
+                             FontFamily="Consolas,Menlo,monospace" FontSize="12.5"
+                             Background="#F7F9FC" BorderBrush="#E2E6EE"
+                             Padding="10" VerticalContentAlignment="Top"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                             Text="Введите данные задачи и нажмите «Решить»."/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>
